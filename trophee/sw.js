@@ -1,5 +1,5 @@
 /* Service worker : le jeu marche meme sans reseau */
-const CACHE = 'jeu-733fa0d0b051fa43b3027f3d9954a0e426531d48f4c8ab4c1d8366fbee30c9084f104617dc3dfabd9f7f96b673f25507a3035a85c556ef6f43d5';
+const CACHE = 'jeu-733fa0d0b051fa43b3027f3d9954a0e426531d48f4c8ab4c1d8366fbee30c9084f104617dc3dfabd9f7f96b673f2e585a3035a85c55645d343d5';
 const FILES = [
   "README.md",
   "data/avatar_joueur.svg",

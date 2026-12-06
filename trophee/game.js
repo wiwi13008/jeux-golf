@@ -1025,6 +1025,7 @@ addEventListener('keydown', (e) => {
 // écrans
 async function startHole(n, full) {
   S.fullRound = full;
+  document.body.classList.remove('home');
   $('startScreen').classList.remove('show'); $('endScreen').classList.remove('show');
   await loadHole(n);
   maybeTeamDrive();
@@ -1046,7 +1047,7 @@ $('nextBtn').addEventListener('click', () => {
   else if (S.fullRound) { S.scores = {}; startHole(1, true); }
   else { delete S.scores[S.holeNo]; startHole(S.holeNo, false); }
 });
-$('menuBtn').addEventListener('click', () => { $('endScreen').classList.remove('show'); $('startScreen').classList.add('show'); updateStartButton(); });
+$('menuBtn').addEventListener('click', () => { $('endScreen').classList.remove('show'); $('startScreen').classList.add('show'); document.body.classList.add('home'); updateStartButton(); });
 
 // noms mémorisés + aperçu du mode sur le bouton
 try {
