@@ -1,0 +1,11 @@
+DirectoryIndex index.html
+AddType application/manifest+json .webmanifest
+AddType application/manifest+json .json
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|json)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "sw\.js$">
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+</IfModule>

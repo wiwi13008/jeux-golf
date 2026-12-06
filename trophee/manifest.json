@@ -1,0 +1,36 @@
+{
+  "name": "Trophée André BARNEAU – Golf des Milles",
+  "short_name": "Trophée TAB",
+  "description": "Le Trophée André BARNEAU : 3 trous du Golf des Milles, contre Bobby, seul ou en foursome.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "background_color": "#6C9440",
+  "theme_color": "#173B63",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
