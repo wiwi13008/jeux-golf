@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1F6B3F">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salette">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+<title>Golf de la Salette – le jeu</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1E2A22;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #17301F;
+    -webkit-user-select: none; user-select: none; touch-action: none; }
+  #map { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+  /* Bandeau du haut */
+  #hud { position: fixed; left: 8px; right: 8px; top: calc(8px + env(safe-area-inset-top)); display: flex; gap: 6px; pointer-events: none; }
+  .card { background: rgba(255,255,255,0.93); border-radius: 14px; padding: 5px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  #hudHole { flex: 1; min-width: 0; }
+  #hudHole b { font-size: 17px; display: block; line-height: 1.15; }
+  #hudHole span { font-size: 12px; color: #4D6B57; }
+  #hudWind { display: flex; align-items: center; gap: 5px; }
+  #hudWind svg { width: 22px; height: 22px; }
+  #hudWind b { font-size: 13px; display: block; line-height: 1.1; }
+  #hudWind span { font-size: 10px; color: #4D6B57; }
+  #hudMatch { background: #F5C542; text-align: center; min-width: 70px; }
+  #hudMatch span { font-size: 9px; font-weight: 700; color: #6B4E00; display: block; }
+  #hudMatch b { font-size: 14px; }
+
+  /* Panneau du bas */
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 22px 22px 0 0;
+    box-shadow: 0 -6px 20px rgba(0,0,0,0.2); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+  #talk { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+  #talk svg { flex-shrink: 0; }
+  #bubble { flex: 1; background: #DFF2E6; border-radius: 14px; padding: 6px 10px; font-size: 14px; font-weight: 600; line-height: 1.25; min-height: 38px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  button { font: inherit; border: none; cursor: pointer; }
+  .small { width: 44px; height: 44px; border-radius: 12px; background: #EEF5F0; color: #1F6B3F; font-size: 22px; font-weight: 800; }
+  #club { flex: 1; text-align: center; font-weight: 800; font-size: 16px; }
+  #club span { display: block; font-size: 11px; font-weight: 600; color: #4D6B57; }
+  #gauge { position: relative; height: 16px; border-radius: 8px; background: #EEF5F0; border: 1px solid #CFE3D6; overflow: hidden; margin: 8px 0; }
+  #gaugeFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg,#7DC255,#F5C542 75%,#E53935); }
+  #gaugeTarget { position: absolute; top: -2px; bottom: -2px; width: 3px; background: #17301F; left: 80%; }
+  #swing { flex: 1; height: 52px; border-radius: 16px; background: #2E9B5B; color: #FFFFFF; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  #swing:disabled { background: #9BB8A6; }
+  #hint { text-align: center; font-size: 11px; color: #4D6B57; margin-top: 6px; }
+
+  /* Écrans (accueil, fin de trou) */
+  .screen { position: fixed; inset: 0; background: rgba(20,32,24,0.72); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .screen.show { display: flex; }
+  .box { background: #FFFFFF; border-radius: 22px; padding: 20px; width: 100%; max-width: 380px; max-height: 92vh; overflow: auto; text-align: center; }
+  .box h1 { margin: 0 0 4px; font-size: 24px; color: #1F6B3F; }
+  .box h2 { margin: 0 0 6px; font-size: 22px; }
+  .box p { margin: 6px 0; font-size: 15px; }
+  .big { width: 100%; height: 52px; border-radius: 16px; background: #2E9B5B; color: #FFFFFF; font-size: 18px; font-weight: 800; margin-top: 12px; }
+  .ghost { width: 100%; height: 44px; border-radius: 14px; background: #EEF5F0; color: #1F6B3F; font-size: 15px; font-weight: 700; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { padding: 4px 2px; border-bottom: 1px solid #E2ECE5; }
+  th { color: #4D6B57; font-weight: 700; }
+  .win { color: #1F6B3F; font-weight: 800; } .lose { color: #B3261E; font-weight: 800; }
+  #holeGrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+  #holeGrid button { height: 38px; border-radius: 10px; background: #EEF5F0; color: #1F6B3F; font-weight: 800; }
+  #toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%,-50%); background: rgba(23,48,31,0.9); color: #FFFFFF;
+    padding: 12px 18px; border-radius: 16px; font-size: 20px; font-weight: 800; display: none; z-index: 5; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<div id="hud">
+  <div id="hudHole" class="card"><b id="hudTitle">Trou 1 · Par 4</b><span id="hudSub">Coup 1</span></div>
+  <div id="hudWind" class="card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#3B82C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path id="windArrow" d="M12 20V4M6 10l6-6 6 6"/></svg>
+    <div><b id="windSpeed">-- km/h</b><span id="windLabel">vent</span></div>
+  </div>
+  <div id="hudMatch" class="card"><span>CONTRE LE PRO</span><b id="matchTxt">Égalité</b></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="panel">
+  <div id="talk">
+    <svg width="44" height="48" viewBox="0 0 58 64" aria-label="Le pro">
+      <rect x="11" y="38" width="36" height="26" rx="12" fill="#1F6B3F"/>
+      <path d="M23 38 L29 46 L35 38 Z" fill="#FFFFFF"/>
+      <circle cx="29" cy="24" r="14" fill="#E8B98E"/>
+      <rect x="13" y="12" width="32" height="6" rx="3" fill="#FFFFFF"/>
+      <rect x="13" y="15" width="38" height="4" rx="2" fill="#FFFFFF"/>
+      <circle cx="24" cy="26" r="1.8" fill="#17301F"/><circle cx="34" cy="26" r="1.8" fill="#17301F"/>
+      <path d="M22 31 Q29 35 36 31" stroke="#6B4E2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div id="bubble">Salut ! On joue ?</div>
+  </div>
+  <div class="row">
+    <button class="small" id="clubPrev" aria-label="Club précédent">‹</button>
+    <div id="club">Fer 7<span>130 m</span></div>
+    <button class="small" id="clubNext" aria-label="Club suivant">›</button>
+  </div>
+  <div id="gauge"><div id="gaugeFill"></div><div id="gaugeTarget"></div></div>
+  <div class="row">
+    <button class="small" id="aimLeft" aria-label="Viser à gauche">⟲</button>
+    <button id="swing">FRAPPER</button>
+    <button class="small" id="aimRight" aria-label="Viser à droite">⟳</button>
+  </div>
+  <div id="hint">Touche la carte pour viser · FRAPPER une fois pour lancer la jauge, une 2e fois pour taper</div>
+</div>
+
+<!-- Accueil -->
+<div class="screen show" id="startScreen">
+  <div class="box">
+    <svg width="70" height="76" viewBox="0 0 58 64" aria-hidden="true">
+      <rect x="11" y="38" width="36" height="26" rx="12" fill="#1F6B3F"/><path d="M23 38 L29 46 L35 38 Z" fill="#FFFFFF"/>
+      <circle cx="29" cy="24" r="14" fill="#E8B98E"/><rect x="13" y="12" width="32" height="6" rx="3" fill="#FFFFFF"/>
+      <rect x="13" y="15" width="38" height="4" rx="2" fill="#FFFFFF"/><circle cx="24" cy="26" r="1.8" fill="#17301F"/>
+      <circle cx="34" cy="26" r="1.8" fill="#17301F"/><path d="M22 31 Q29 35 36 31" stroke="#6B4E2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <h1>Golf de la Salette</h1>
+    <p>Joue les trous 1 à 3 contre le pro.<br>Le pro fait le par à chaque trou : à toi de faire mieux !</p>
+    <button class="big" id="startBtn">Jouer la démo (trous 1 à 3)</button>
+    <p style="font-size:12px;color:#4D6B57;margin-top:14px">Ou choisis un trou pour t'entraîner :</p>
+    <div id="holeGrid"></div>
+  </div>
+</div>
+
+<!-- Fin de trou -->
+<div class="screen" id="endScreen">
+  <div class="box">
+    <h2 id="endTitle">Trou terminé</h2>
+    <p id="endText"></p>
+    <table id="scoreTable"></table>
+    <button class="big" id="nextBtn">Trou suivant</button>
+    <button class="ghost" id="menuBtn">Menu</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+<script src="pwa-install.js"></script>
+</body>
+</html>

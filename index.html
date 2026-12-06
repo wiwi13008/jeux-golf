@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F6B3F">
+<title>Mes jeux de golf</title>
+<link rel="icon" href="milles/icon-192.png">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #2f7d4f 0%, #1c4a30 55%, #123120 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff; display: flex; flex-direction: column; align-items: center;
+    padding: calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    min-height: 100vh; justify-content: center; gap: 22px;
+  }
+  h1 { font-size: 26px; margin: 0; text-align: center; letter-spacing: .3px; }
+  p.sub { margin: -12px 0 4px; font-size: 14px; opacity: .8; text-align: center; }
+  .games { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 380px; }
+  a.game {
+    display: flex; align-items: center; gap: 16px; text-decoration: none; color: #17301F;
+    background: #fff; border-radius: 20px; padding: 14px 16px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.25);
+  }
+  a.game:active { transform: scale(.985); }
+  a.game img { width: 62px; height: 62px; border-radius: 15px; flex: none; }
+  a.game b { display: block; font-size: 17px; line-height: 1.2; }
+  a.game span { display: block; font-size: 12.5px; color: #4D6B57; margin-top: 3px; line-height: 1.3; }
+  .note { font-size: 12px; text-align: center; opacity: .72; max-width: 340px; line-height: 1.45; }
+</style>
+</head>
+<body>
+  <h1>⛳ Mes jeux de golf</h1>
+  <p class="sub">Choisis ton parcours</p>
+
+  <div class="games">
+    <a class="game" href="salette/">
+      <img src="salette/icon-192.png" alt="">
+      <div>
+        <b>Golf de la Salette</b>
+        <span>Trous 1 à 3 · joue contre le pro</span>
+      </div>
+    </a>
+    <a class="game" href="milles/">
+      <img src="milles/icon-192.png" alt="">
+      <div>
+        <b>Golf des Milles</b>
+        <span>Trous 1 à 3 · joue contre Stepphy</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="note">
+    Ouvre un jeu, puis appuie sur <b>Installer</b> : l'icône s'ajoute à l'écran d'accueil
+    et le jeu s'ouvre en plein écran, même sans réseau.
+  </div>
+</body>
+</html>
