@@ -1,7 +1,6 @@
 /* =====================================================================
-   Trophée André BARNEAU – Golf des Milles : un joueur (ou une équipe
-   en foursome avec le grand-père / la grand-mère) contre Bobby, qui
-   fait le par à chaque trou.
+   Trophée André BARNEAU – Golf des Milles : vous jouez seul contre Bobby,
+   qui fait le par à chaque trou.
    Repère : mètres dans l'image du trou, x vers la droite, y vers le bas.
    Le départ est en bas, le green en haut (plans tournés dans l'axe du jeu).
    ===================================================================== */
@@ -256,7 +255,7 @@ const LIE = { GROUND: 0, HIGH: 1, ROUGH: 2, FAIRWAY: 3, TEE: 4, GREEN: 5, BUNKER
 const LIE_NAME = ["l'herbe", "l'herbe haute", 'le rough', 'le fairway', 'le départ', 'le green', 'le bunker', "l'eau", 'les arbres', 'hors limites'];
 const LIE_POWER = [0.75, 0.75, 0.88, 1, 1, 1, 0.65, 1, 0.45, 1];  // perte de distance selon l'endroit
 const LIE_ROLL = [0.04, 0.02, 0.03, 0.10, 0.10, 0.07, 0.0, 0, 0, 0];  // roulé après l'atterrissage (part du vol)
-const LAST_HOLE = 3;              // démo : trous 1 à 3 (mettre 18 pour le parcours complet)
+const LAST_HOLE = 18;             // parcours complet du Golf des Milles
 const MAX_OVER_PAR = 4;            // au-delà, on ramasse la balle
 const HOLE_RADIUS = 0.14;          // trou un peu agrandi pour les enfants (vrai : 0,054 m)
 const GIMME = 0.5;                 // putt donné en dessous de 50 cm
@@ -276,13 +275,11 @@ const S = {
   wind: { from: 0, kmh: 0 },
   scores: {},                                   // n° de trou -> coups du joueur
   fullRound: true,
-  team: { players: [] },                        // grand-père / grand-mère (foursome)
-  lastTeamShot: '',                             // nom du coéquipier qui vient de jouer
+  startHole: 1, endHole: 18,                    // partie complète ou groupe de 3 trous
 };
 
 const BOBBY_AVATAR = 'data/bobby_tete.png';
 const TAB_SCORES = 'tab-scores';
-const TAB_TEAM = 'tab-team';
 
 const $ = (id) => document.getElementById(id);
 const cv = $('map');
@@ -426,11 +423,9 @@ function suggestClub() {
 function prepareShot(first) {
   S.phase = 'aim'; S.power = 0; $('gaugeFill').style.width = '0%';
   talkAvatar(BOBBY_AVATAR);
-  const note = S.lastTeamShot;
-  S.lastTeamShot = '';
   if (onGreen()) {
     S.aim = angleTo(S.ball, pin());
-    adviceGreen(note);
+    adviceGreen();
     GV = null;
     toast('Le green…', 700);
     setTimeout(() => { try { buildGreenView(); } catch (e) { GV = null; toast('Vue du green indisponible : ' + e.message, 4000); } }, 30);
@@ -439,27 +434,26 @@ function prepareShot(first) {
     const sug = suggestClub();
     S.clubIdx = sug.idx;
     S.aim = angleTo(S.ball, aimPointAlongLine(CLUBS[S.clubIdx].d * LIE_POWER[S.ballLie]));
-    adviceLong(sug, first, note);
+    adviceLong(sug, first);
   }
   updateClub(); setCamera(true); updateHud();
   $('swing').disabled = false; $('swingTxt').textContent = 'FRAPPER';
 }
 
-function adviceLong(sug, first, note) {
+function adviceLong(sug, first) {
   const parts = [];
-  if (note) parts.push(`${note} a bien avancé.`);
   if (first && S.holeNo && S.data) parts.push(`Trou ${S.holeNo}, par ${S.data.par}.`);
-  if (S.ballLie !== LIE.TEE && S.ballLie !== LIE.FAIRWAY) parts.push(`Tu es dans ${LIE_NAME[S.ballLie]}.`);
+  if (S.ballLie !== LIE.TEE && S.ballLie !== LIE.FAIRWAY) parts.push(`Vous êtes dans ${LIE_NAME[S.ballLie]}.`);
   parts.push(`Il reste ${Math.round(sug.d)} m`);
   if (Math.abs(sug.dz) >= 3) parts[parts.length - 1] += sug.dz > 0 ? `, ça monte de ${Math.round(sug.dz)} m` : `, ça descend de ${Math.round(-sug.dz)} m`;
   if (S.wind.kmh >= 8) parts[parts.length - 1] += `, vent ${sug.w.label}`;
   parts[parts.length - 1] += '.';
-  if (sug.need > CLUBS[0].d) parts.push('Trop loin pour un seul coup : joue le fairway !');
-  else parts.push(`Prends le ${CLUBS[sug.idx].name}.`);
+  if (sug.need > CLUBS[0].d) parts.push('Trop loin pour un seul coup : jouez le fairway !');
+  else parts.push(`Prenez le ${CLUBS[sug.idx].name}.`);
   say(parts.join(' '));
 }
 
-function adviceGreen(note) {
+function adviceGreen() {
   const P = pin(), d = dist(S.ball, P);
   const g = slopeAt((S.ball.x + P.x) / 2, (S.ball.y + P.y) / 2);
   const a = angleTo(S.ball, P);
@@ -467,10 +461,10 @@ function adviceGreen(note) {
   const right = { x: Math.cos(a), y: Math.sin(a) };
   const cross = g.gx * right.x + g.gy * right.y;
   const along = -(g.gx * Math.sin(a) - g.gy * Math.cos(a)); // >0 = ça descend vers le trou
-  let txt = note ? `${note} t'a laissé un putt de ${d.toFixed(1).replace('.', ',')} m. ` : `Putt de ${d.toFixed(1).replace('.', ',')} m. `;
-  if (Math.abs(cross) > 0.008) txt += cross > 0 ? 'Ça penche vers la gauche : vise un peu à droite. ' : 'Ça penche vers la droite : vise un peu à gauche. ';
+  let txt = `Putt de ${d.toFixed(1).replace('.', ',')} m. `;
+  if (Math.abs(cross) > 0.008) txt += cross > 0 ? 'Ça penche vers la gauche : visez un peu à droite. ' : 'Ça penche vers la droite : visez un peu à gauche. ';
   else txt += 'Presque tout droit. ';
-  if (along > 0.01) txt += 'Ça descend : tape doucement !'; else if (along < -0.01) txt += 'Ça monte : tape un peu plus fort.';
+  if (along > 0.01) txt += 'Ça descend : frappez doucement !'; else if (along < -0.01) txt += 'Ça monte : frappez un peu plus fort.';
   say(txt);
 }
 
@@ -478,73 +472,16 @@ function say(t) { $('bubble').textContent = t; }
 function toast(t, ms = 1600) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => (el.style.display = 'none'), ms); }
 
 // ---------------------------------------------------------------------
-// Équipe : grand-père / grand-mère en foursome
+// Avatar de Bobby dans la bulle de conseil
 // ---------------------------------------------------------------------
 function talkAvatar(src) { const el = $('talkAvatar'); if (el) el.src = src; }
-function prettyName(v) {
-  const s = String(v || '').trim().replace(/\s+/g, ' ');
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
-}
-function readTeam() {
-  const gp = prettyName($('grandpaName').value);
-  const gm = prettyName($('grandmaName').value);
-  $('grandpaName').value = gp;
-  $('grandmaName').value = gm;
-  const players = [];
-  if (gp) players.push({ name: gp, role: 'grand-père', drive: 190, avatar: 'data/avatar_papy.svg' });
-  if (gm) players.push({ name: gm, role: 'grand-mère', drive: 150, avatar: 'data/avatar_mamie.svg' });
-  S.team = { players };
-  try { localStorage.setItem(TAB_TEAM, JSON.stringify({ gp, gm })); } catch (e) {}
-}
-function updateStartButton() {
-  const gp = prettyName($('grandpaName').value);
-  const gm = prettyName($('grandmaName').value);
-  let txt = 'Défier Bobby (trous 1 à 3)';
-  if (gp && gm) txt = `Défier Bobby · ${gp} + ${gm}`;
-  else if (gp) txt = `Défier Bobby · avec ${gp}`;
-  else if (gm) txt = `Défier Bobby · avec ${gm}`;
-  $('startBtn').textContent = txt;
-  $('startBtn').style.fontSize = txt.length > 34 ? '14px' : '17px';
-}
-function teamForHole() {
-  const ps = S.team.players;
-  if (!ps.length) return null;
-  return ps[(S.holeNo - 1) % ps.length];   // les deux se relaient au départ
-}
-function maybeTeamDrive() {
-  if (!S.data || S.strokes !== 0) return;
-  const who = teamForHole();
-  if (!who) { talkAvatar(BOBBY_AVATAR); return; }
-  const d = dist(S.ball, pin());
-  const carry = Math.min(who.drive, Math.max(20, d - 2.5));
-  const short = carry < who.drive - 1;      // trou court : on vise le green
-  S.phase = 'waiting'; S.power = 0;
-  $('gaugeFill').style.width = '0%';
-  $('swing').disabled = true; $('swingTxt').textContent = 'AU DÉPART';
-  talkAvatar(who.avatar);
-  say(`${who.name} va frapper le départ…`);
-  toast(`${who.name} au départ : ${Math.round(carry)} m`, 1400);
-  setTimeout(() => {
-    if (!S.data || S.strokes !== 0) return;
-    S.strokes++;
-    S.lastTeamShot = who.name;
-    updateHud();
-    const aimPt = short ? pin() : aimPointAlongLine(carry);
-    const ang = angleTo(S.ball, aimPt);
-    const from = { ...S.ball };
-    const land = step(S.ball, ang, carry);
-    const apex = Math.max(6, carry * 0.16);
-    S.phase = 'flying';
-    S.anim = { type: 'fly', t0: performance.now(), dur: 700 + carry * 9, from, to: land, apex, ang, carry, teamShort: short };
-  }, 900);
-}
 
 
 // ---------------------------------------------------------------------
 // Frappe
 // ---------------------------------------------------------------------
 function swingPress() {
-  if (S.phase === 'aim') { S.phase = 'power'; S.power = 0; S.powerDir = 1; $('swingTxt').textContent = 'TAPE !'; return; }
+  if (S.phase === 'aim') { S.phase = 'power'; S.power = 0; S.powerDir = 1; $('swingTxt').textContent = 'FRAPPEZ !'; return; }
   if (S.phase === 'power') { $('swing').disabled = true; hit(S.power); }
 }
 
@@ -712,7 +649,7 @@ function matchStatus() {
   for (const [h, s] of Object.entries(S.scores)) { const par = PARS[h - 1]; if (s < par) up++; else if (s > par) up--; }
   return up;
 }
-function sideName() { return S.team.players.length ? 'Équipe' : 'Toi'; }
+function sideName() { return 'Vous'; }
 function matchText(up) { return up === 0 ? 'Égalité' : up > 0 ? `${sideName()} ${up} up` : `Bobby ${-up} up`; }
 
 const BOBBY_PERD = ['Bravo, vous gagnez ce trou. Bobby sourit… mais il veut la revanche au prochain !', 'Joli coup ! Bobby vous félicite poliment, mais il n\'aime pas perdre.'];
@@ -730,16 +667,16 @@ function finishHole(score) {
   GV = null;
   S.scores[S.holeNo] = score;
   try { localStorage.setItem(TAB_SCORES, JSON.stringify(S.scores)); } catch (e) {}
-  const par = S.data.par, diff = score - par, team = S.team.players.length > 0;
+  const par = S.data.par, diff = score - par;
   const names = { '-3': 'Albatros !', '-2': 'Eagle !', '-1': 'Birdie !', '0': 'Par', '1': 'Bogey', '2': 'Double bogey' };
   $('endTitle').textContent = names[diff] || (diff > 0 ? `+${diff}` : `${diff}`);
   const res = diff < 0 ? pick(BOBBY_PERD) : diff === 0 ? pick(BOBBY_PARTAGE) : pick(BOBBY_GAGNE);
   showBravo(diff <= 0);
-  $('endText').textContent = `Trou ${S.holeNo} en ${score} coups${team ? ' pour l\'équipe' : ''} (par ${par}). ${res}`;
+  $('endText').textContent = `Trou ${S.holeNo} en ${score} coups (par ${par}). ${res}`;
   // tableau
-  let rows = `<tr><th>Trou</th><th>Par</th><th>${team ? 'Équipe' : 'Toi'}</th><th>Bobby</th><th></th></tr>`;
+  let rows = '<tr><th>Trou</th><th>Par</th><th>Vous</th><th>Bobby</th><th></th></tr>';
   let tp = 0, tt = 0;
-  for (let h = 1; h <= LAST_HOLE; h++) {
+  for (let h = S.startHole; h <= S.endHole; h++) {
     if (S.scores[h] == null) continue;
     const s = S.scores[h], p = PARS[h - 1]; tp += p; tt += s;
     const r = s < p ? '<span class="win">gagné</span>' : s > p ? '<span class="lose">perdu</span>' : '=';
@@ -747,13 +684,14 @@ function finishHole(score) {
   }
   rows += `<tr><th>Total</th><th>${tp}</th><th>${tt}</th><th>${tp}</th><th>${matchText(matchStatus())}</th></tr>`;
   $('scoreTable').innerHTML = rows;
-  const last = S.holeNo >= LAST_HOLE || !S.fullRound;
-  if (S.fullRound && S.holeNo >= LAST_HOLE) {
+  const last = S.holeNo >= S.endHole || !S.fullRound;
+  if (S.fullRound && S.holeNo >= S.endHole) {
     const up = matchStatus();
-    $('endTitle').textContent = up > 0 ? (team ? 'Ton équipe a battu Bobby !' : 'Tu as battu Bobby !') : up === 0 ? 'Égalité avec Bobby !' : 'Bobby a gagné…';
-    $('endText').textContent = `Fin de la partie : ${tt} coups sur les ${LAST_HOLE} premiers trous (par ${tp}). ` + (up > 0 ? '« Bien joué. Je vous attends pour la revanche ! » dit Bobby, toujours souriant.' : up === 0 ? '« Match nul… la prochaine fois, je ne vous laisserai rien ! » sourit Bobby.' : '« Merci pour la partie ! Vous reviendrez me défier ? » dit Bobby, ravi.');
+    const parcours = S.startHole === 1 && S.endHole === 18 ? 'les 18 trous' : `les trous ${S.startHole} à ${S.endHole}`;
+    $('endTitle').textContent = up > 0 ? 'Vous avez battu Bobby !' : up === 0 ? 'Égalité avec Bobby !' : 'Bobby a gagné…';
+    $('endText').textContent = `Fin de la partie : ${tt} coups sur ${parcours} (par ${tp}). ` + (up > 0 ? '« Bien joué. Je vous attends pour la revanche ! » dit Bobby, toujours souriant.' : up === 0 ? '« Match nul… la prochaine fois, je ne vous laisserai rien ! » sourit Bobby.' : '« Merci pour la partie ! Vous reviendrez me défier ? » dit Bobby, ravi.');
   }
-  $('nextBtn').textContent = last ? (S.fullRound ? 'Revanche contre Bobby' : 'Rejouer ce trou') : `Trou ${S.holeNo + 1}`;
+  $('nextBtn').textContent = last ? (S.fullRound ? 'Rejouer' : 'Rejouer ce trou') : `Trou ${S.holeNo + 1}`;
   $('endScreen').classList.add('show');
   updateHud();
 }
@@ -931,13 +869,7 @@ function loop(now) {
     const A = S.anim;
     if (now - A.t0 >= A.dur) {
       S.ball = { ...A.to };
-      if (A.teamShort) {
-        // coup de départ du grand-père / de la grand-mère sur un trou court :
-        // la balle s'arrête sur le green, sans le roulé qui la ferait dépasser.
-        S.ballLie = lieAt(S.ball.x, S.ball.y);
-        S.phase = 'rolling';
-        ballStopped();
-      } else afterLanding(A.to, A.ang, A.carry);
+      afterLanding(A.to, A.ang, A.carry);
     }
   } else if (S.anim && S.phase === 'rolling' && S.anim.type === 'roll') {
     const A = S.anim, t = Math.min(1, (now - A.t0) / A.dur), e = 1 - (1 - t) * (1 - t);
@@ -1028,38 +960,28 @@ async function startHole(n, full) {
   document.body.classList.remove('home');
   $('startScreen').classList.remove('show'); $('endScreen').classList.remove('show');
   await loadHole(n);
-  maybeTeamDrive();
 }
-function startGame(n, full) {
-  readTeam();
+function startGame(n, full, end) {
   S.scores = {};
+  S.startHole = n;
+  S.endHole = end || n;
   startHole(n, full);
 }
-$('startBtn').addEventListener('click', () => startGame(1, true));
+$('startBtn').addEventListener('click', () => startGame(1, true, 18));
 const grid = $('holeGrid');
-for (let h = 1; h <= LAST_HOLE; h++) {
-  const b = document.createElement('button'); b.textContent = h;
-  b.addEventListener('click', () => startGame(h, false));
-  grid.appendChild(b);
-}
+[[1, 3], [4, 6], [7, 9], [10, 12], [13, 15], [16, 18]].forEach(([a, b]) => {
+  const btn = document.createElement('button');
+  btn.textContent = `${a}-${b}`;
+  btn.setAttribute('aria-label', `Jouer les trous ${a} à ${b}`);
+  btn.addEventListener('click', () => startGame(a, true, b));
+  grid.appendChild(btn);
+});
 $('nextBtn').addEventListener('click', () => {
-  if (S.fullRound && S.holeNo < LAST_HOLE) startHole(S.holeNo + 1, true);
-  else if (S.fullRound) { S.scores = {}; startHole(1, true); }
+  if (S.fullRound && S.holeNo < S.endHole) startHole(S.holeNo + 1, true);
+  else if (S.fullRound) { S.scores = {}; startHole(S.startHole, true); }
   else { delete S.scores[S.holeNo]; startHole(S.holeNo, false); }
 });
-$('menuBtn').addEventListener('click', () => { $('endScreen').classList.remove('show'); $('startScreen').classList.add('show'); document.body.classList.add('home'); updateStartButton(); });
-
-// noms mémorisés + aperçu du mode sur le bouton
-try {
-  const saved = JSON.parse(localStorage.getItem(TAB_TEAM) || 'null');
-  if (saved) {
-    $('grandpaName').value = saved.gp || '';
-    $('grandmaName').value = saved.gm || '';
-  }
-} catch (e) {}
-['grandpaName', 'grandmaName'].forEach((id) => $(id).addEventListener('input', updateStartButton));
-['grandpaName', 'grandmaName'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('startBtn').click(); }));
-updateStartButton();
+$('menuBtn').addEventListener('click', () => { $('endScreen').classList.remove('show'); $('startScreen').classList.add('show'); document.body.classList.add('home'); });
 
 addEventListener('resize', resize);
 resize();

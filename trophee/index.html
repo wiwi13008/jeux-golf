@@ -53,19 +53,12 @@
   .brand { display: flex; align-items: center; gap: 10px; text-align: left; margin-bottom: 8px; }
   .brand img { height: 86px; width: auto; flex-shrink: 0; }
   .brand .kicker { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.4px; color: #B8891E; margin-bottom: 3px; }
-  .presentation { display: flex; align-items: center; gap: 8px; text-align: left; background: #F5F8F2; border-radius: 14px; padding: 7px 9px; }
-  .presentation img { width: 74px; height: 74px; object-fit: cover; object-position: 50% 12%; border-radius: 12px; flex-shrink: 0; background: #FFFFFF; }
-  .presentation p { margin: 0; font-size: 13px; line-height: 1.28; }
-  .presentation b { color: #173B63; }
+  .versus { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 6px; }
+  .versus .who { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: #173B63; }
+  .versus img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.16); background: #E7F1DE; }
+  .versus .bobby { width: 68px; height: 68px; }
+  .versus .vs { font-size: 13px; font-weight: 900; color: #B8891E; letter-spacing: 0.5px; }
   .smalltext { font-size: 12px !important; color: #4D6B57; line-height: 1.28; margin: 7px 0 8px !important; }
-  .team { display: grid; gap: 6px; margin: 2px 0 0; }
-  .member { display: flex; align-items: center; gap: 8px; background: #F4F7F3; border: 1px solid #E2ECE5; border-radius: 13px; padding: 5px 9px; text-align: left; }
-  .member img { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
-  .member .field { flex: 1; min-width: 0; }
-  .member label { display: block; font-size: 10.5px; font-weight: 700; color: #5B6F62; line-height: 1.1; }
-  .member input { width: 100%; border: none; background: transparent; font: inherit; font-weight: 800; font-size: 16px; color: #17301F; outline: none; padding: 2px 0 0; }
-  .member input::placeholder { font-weight: 600; color: #A5B3AA; }
-  .help { font-size: 11px !important; color: #4D6B57; line-height: 1.25; margin: 7px 0 0 !important; }
   .big { width: 100%; height: 50px; border-radius: 16px; background: #2E9B5B; color: #FFFFFF; font-size: 17px; font-weight: 800; margin-top: 10px; }
   .ghost { width: 100%; height: 44px; border-radius: 14px; background: #EEF5F0; color: #1F6B3F; font-size: 15px; font-weight: 700; margin-top: 8px; }
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
@@ -73,7 +66,8 @@
   th { color: #4D6B57; font-weight: 700; }
   .win { color: #1F6B3F; font-weight: 800; } .lose { color: #B3261E; font-weight: 800; }
   #holeGrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 6px; }
-  #holeGrid button { height: 36px; border-radius: 10px; background: #EEF5F0; color: #1F6B3F; font-weight: 800; }
+  #holeGrid button { height: 40px; border-radius: 11px; background: #EEF5F0; color: #1F6B3F; font-weight: 800; font-size: 14px; border: 1px solid #DCE9DF; }
+  #holeGrid button:active { background: #DCEFE2; }
   .training { font-size: 11px !important; color: #4D6B57; margin: 8px 0 0 !important; }
   .credit { font-size: 8px !important; line-height: 1.2; color: #A7B3AB; margin: 9px 0 0 !important; letter-spacing: 0.15px; }
   #toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%,-50%); background: rgba(23,48,31,0.9); color: #FFFFFF;
@@ -104,7 +98,7 @@
 <div id="panel">
   <div id="talk">
     <img id="talkAvatar" src="data/bobby_tete.png" width="34" height="34" alt="Bobby">
-    <div id="bubble">Bonjour ! Prêt pour la partie ?</div>
+    <div id="bubble">Bonjour ! Je fais le par à chaque trou. À vous de jouer !</div>
   </div>
   <div class="row" style="margin-bottom:6px">
     <button class="small" id="clubPrev" aria-label="Club précédent">‹</button>
@@ -128,34 +122,17 @@
       </div>
     </div>
 
-    <div class="presentation">
-      <img src="data/bobby.jpg" alt="Bobby, golfeur souriant">
-      <p><b>Joue contre Bobby</b>, l'arrière-petit-fils du créateur du Trophée André BARNEAU.</p>
+    <div class="versus">
+      <div class="who"><img src="data/avatar_joueur.svg" alt="Votre avatar"><span>Vous</span></div>
+      <div class="vs">VS</div>
+      <div class="who"><img class="bobby" src="data/bobby.jpg" alt="Bobby, golfeur souriant"><span>Bobby</span></div>
     </div>
 
-    <p class="smalltext">Toujours souriant, poli et bien habillé… mais il veut toujours gagner ! Bobby fait le par à chaque trou : à toi de faire mieux sur les trous 1 à 3.</p>
+    <p class="smalltext"><b>Bobby</b>, l'arrière-petit-fils du créateur du Trophée André BARNEAU, est toujours souriant, poli et bien habillé… mais il veut toujours gagner ! Il fait le par à chaque trou : à vous de faire mieux.</p>
+    <p class="smalltext">Jouez le parcours complet ou choisissez un groupe de trois trous. Chaque groupe se joue l'un après l'autre pour faire tout le tour du Golf des Milles.</p>
 
-    <div class="team">
-      <div class="member">
-        <img src="data/avatar_papy.svg" alt="Avatar générique du grand-père">
-        <div class="field">
-          <label for="grandpaName">Prénom du grand-père (facultatif)</label>
-          <input id="grandpaName" maxlength="14" autocomplete="off" placeholder="Papy">
-        </div>
-      </div>
-      <div class="member">
-        <img src="data/avatar_mamie.svg" alt="Avatar générique de la grand-mère">
-        <div class="field">
-          <label for="grandmaName">Prénom de la grand-mère (facultatif)</label>
-          <input id="grandmaName" maxlength="14" autocomplete="off" placeholder="Mamie">
-        </div>
-      </div>
-    </div>
-
-    <p class="help">Seul, tu défies Bobby. Avec un prénom, tu joues en foursome avec ton grand-père (drive 190 m) ou ta grand-mère (drive 150 m) : il ou elle frappe le départ, puis tu joues la suite. Si les deux jouent, ils se relaient au départ.</p>
-
-    <button class="big" id="startBtn">Défier Bobby (trous 1 à 3)</button>
-    <p class="training">Ou choisis un trou pour t'entraîner :</p>
+    <button class="big" id="startBtn">Jouer les 18 trous</button>
+    <p class="training">Ou choisissez un groupe de trois trous :</p>
     <div id="holeGrid"></div>
     <p class="credit">Ce jeu vous est offert par la Famille BARNEAU</p>
   </div>
